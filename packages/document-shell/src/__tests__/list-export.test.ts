@@ -1,22 +1,55 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { downloadListAsExcelCsv } from '../list-export.js';
+const { writeFile, book_append_sheet, book_new, aoa_to_sheet } = vi.hoisted(
+  () => {
+    const writeFile = vi.fn();
+    const book_append_sheet = vi.fn();
+    const book_new = vi.fn(() => ({}));
+    const aoa_to_sheet = vi.fn(() => ({}));
+    return { writeFile, book_append_sheet, book_new, aoa_to_sheet };
+  },
+);
 
-describe('downloadListAsExcelCsv', () => {
-  it('creates a download link for csv content', () => {
-    const anchor = document.createElement('a');
-    const click = vi.fn();
-    anchor.click = click;
-    const createSpy = vi
-      .spyOn(document, 'createElement')
-      .mockReturnValue(anchor);
-    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock');
-    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+vi.mock('xlsx', () => ({
+  utils: {
+    aoa_to_sheet,
+    book_new,
+    book_append_sheet,
+  },
+  writeFile,
+}));
 
-    downloadListAsExcelCsv('demo', ['No', 'Name'], [['1', 'A, "quoted"']]);
+import { downloadListAsXlsx } from '../list-export.js';
 
-    expect(createSpy).toHaveBeenCalledWith('a');
-    expect(anchor.download).toBe('demo.csv');
-    expect(click).toHaveBeenCalled();
+describe('downloadListAsXlsx', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('builds a workbook and triggers xlsx download', () => {
+    downloadListAsXlsx(
+      'demo',
+      ['No', 'Name'],
+      [['1', 'A, quoted']],
+      'Sheet A',
+    );
+
+    expect(aoa_to_sheet).toHaveBeenCalledWith([
+      ['No', 'Name'],
+      ['1', 'A, quoted'],
+    ]);
+    expect(book_new).toHaveBeenCalled();
+    expect(book_append_sheet).toHaveBeenCalledWith(
+      {},
+      {},
+      'Sheet A',
+    );
+    expect(writeFile).toHaveBeenCalledWith({}, 'demo.xlsx');
+  });
+
+  it('keeps an existing .xlsx extension on the filename', () => {
+    downloadListAsXlsx('already.xlsx', ['H'], [[]]);
+
+    expect(writeFile).toHaveBeenCalledWith({}, 'already.xlsx');
   });
 });

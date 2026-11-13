@@ -141,6 +141,10 @@ Column settings use `@dt/ui-kit` (`DtDialog`, `DtCheckbox`, `DtTextField`,
 disabled. Confirm applies visibility, width, freeze, align, and order via
 grid APIs + `columnPresentation` for column defs.
 
+List **Export Excel** downloads the **current loaded page** as a `.xlsx` file
+via SheetJS (`xlsx` in `document-shell`), with header labels from i18n and
+column keys from `list.columns`.
+
 ### Suggested schema sketch (non-normative)
 
 ```ts

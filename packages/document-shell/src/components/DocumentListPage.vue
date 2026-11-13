@@ -10,7 +10,7 @@ import { DtButton, DtIcon, DtSelect } from '@dt/ui-kit';
 import { resolveActionLabel, resolveLabel } from '../i18n-label.js';
 import { resolveDocumentTitle } from '../nav.js';
 import type { DocumentDataPort } from '../ports.js';
-import { downloadListAsExcelCsv } from '../list-export.js';
+import { downloadListAsXlsx } from '../list-export.js';
 import { buildListColumnFilterProps } from '../list-column-filter.js';
 import {
   compareListCellValues,
@@ -368,7 +368,12 @@ function onExportExcel() {
     keys.map((key) => String(row[key] ?? '')),
   );
   const stamp = new Date().toISOString().slice(0, 10);
-  downloadListAsExcelCsv(`${props.definition.id}-${stamp}`, headers, rows);
+  downloadListAsXlsx(
+    `${props.definition.id}-${stamp}`,
+    headers,
+    rows,
+    resolveDocumentTitle(props.definition, locale.value, t),
+  );
 }
 
 function onImportTrigger() {

@@ -1,30 +1,25 @@
-function escapeCsvCell(value: string): string {
-  if (/[",\n\r]/.test(value)) {
-    return `"${value.replace(/"/g, '""')}"`;
-  }
-  return value;
+import { utils, writeFile } from 'xlsx';
+
+const DEFAULT_SHEET = 'List';
+
+function sanitizeSheetName(name: string): string {
+  const trimmed = name.replace(/[\\/*?:[\]]/g, '').slice(0, 31);
+  return trimmed || DEFAULT_SHEET;
 }
 
 /**
- * Download list rows as UTF-8 CSV (Excel-compatible).
+ * Download list rows as a real `.xlsx` workbook (SheetJS).
  */
-export function downloadListAsExcelCsv(
+export function downloadListAsXlsx(
   filename: string,
   headers: readonly string[],
   rows: readonly (readonly string[])[],
+  sheetName = DEFAULT_SHEET,
 ): void {
-  const lines = [
-    headers.map(escapeCsvCell).join(','),
-    ...rows.map((row) => row.map((cell) => escapeCsvCell(cell)).join(',')),
-  ];
-  const bom = '\uFEFF';
-  const blob = new Blob([bom + lines.join('\r\n')], {
-    type: 'text/csv;charset=utf-8',
-  });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename.endsWith('.csv') ? filename : `${filename}.csv`;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  const aoa: string[][] = [[...headers], ...rows.map((row) => [...row])];
+  const ws = utils.aoa_to_sheet(aoa);
+  const wb = utils.book_new();
+  utils.book_append_sheet(wb, ws, sanitizeSheetName(sheetName));
+  const outName = filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`;
+  writeFile(wb, outName);
 }

@@ -29,7 +29,8 @@
     "@dt/ui-kit": "workspace:*",
     "element-plus": "^2.14.8",
     "vxe-pc-ui": "^4.10.0",
-    "vxe-table": "^4.23.17"
+    "vxe-table": "^4.23.17",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.1",
