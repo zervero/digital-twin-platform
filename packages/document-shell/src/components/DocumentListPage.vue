@@ -17,6 +17,15 @@ import {
   resolveListColumnSortKind,
 } from '../list-sort.js';
 import DocumentFilterBar from './DocumentFilterBar.vue';
+import DocumentListColumnSettingsDialog from './DocumentListColumnSettingsDialog.vue';
+import {
+  applyListGridColumnSettings,
+  buildDefaultListGridColumnSettingsRows,
+  snapshotListGridColumnSettings,
+  type ColumnPresentation,
+  type ListGridColumnSettingsGrid,
+  type ListGridColumnSettingsRow,
+} from '../list-grid-column-settings.js';
 
 const props = defineProps<{
   definition: DocumentDefinition;
@@ -76,10 +85,19 @@ const columnConfig = {
   useKey: true,
 } as const;
 
+/** vxe built-in panel off; `DocumentListColumnSettingsDialog` uses ui-kit. */
 const customConfig = {
-  enabled: true,
-  mode: 'modal' as const,
+  enabled: false,
 } as const;
+
+const columnSettingsOpen = ref(false);
+const columnSettingsRows = ref<ListGridColumnSettingsRow[]>([]);
+const columnSettingsDefaultRows = computed(() =>
+  buildDefaultListGridColumnSettingsRows(props.definition, (col) =>
+    resolveLabel(col, t),
+  ),
+);
+const columnPresentation = ref<ColumnPresentation>({});
 
 const columnFiltersVisible = ref(false);
 const moreMenuOpen = ref(false);
@@ -156,11 +174,7 @@ const sortConfig = computed(() => ({
   },
 }));
 
-type VxeGridInstance = {
-  getFullColumns: () => Array<{ field?: string }>;
-  openCustom?: () => Promise<void>;
-  recalculate?: () => void | Promise<void>;
-};
+type VxeGridInstance = ListGridColumnSettingsGrid;
 
 const gridRef = ref<VxeGridInstance | null>(null);
 
@@ -176,12 +190,19 @@ watch(
 );
 
 function buildDataColumn(col: (typeof props.definition.list.columns)[number]) {
+  const preset = columnPresentation.value[col.key];
   const base = {
     field: col.key,
     title: resolveLabel(col, t),
     minWidth: col.minWidth ?? col.width ?? 100,
     sortable: true,
     slots: col.link ? { default: `link-${col.key}` } : undefined,
+    ...(preset?.visible === false ? { visible: false as const } : {}),
+    ...(preset?.width ? { width: preset.width } : {}),
+    ...(preset?.fixed === 'left' || preset?.fixed === 'right'
+      ? { fixed: preset.fixed }
+      : {}),
+    ...(preset?.align ? { align: preset.align } : {}),
   };
   return {
     ...base,
@@ -312,8 +333,23 @@ async function onGridRefresh() {
   await load();
 }
 
-async function onGridSettings() {
-  await gridRef.value?.openCustom?.();
+function onGridSettings() {
+  const grid = gridRef.value;
+  if (!grid) return;
+  columnSettingsRows.value = snapshotListGridColumnSettings(
+    grid,
+    props.definition,
+    columnOrder.value,
+    (col) => resolveLabel(col, t),
+  );
+  columnSettingsOpen.value = true;
+}
+
+async function onColumnSettingsConfirm(rows: ListGridColumnSettingsRow[]) {
+  const grid = gridRef.value;
+  if (!grid) return;
+  columnOrder.value = rows.map((row) => row.field);
+  columnPresentation.value = await applyListGridColumnSettings(grid, rows);
 }
 
 async function onGridToggleFilters() {
@@ -580,6 +616,13 @@ onUnmounted(() => {
         </DtButton>
       </div>
     </footer>
+
+    <DocumentListColumnSettingsDialog
+      v-model:open="columnSettingsOpen"
+      :rows="columnSettingsRows"
+      :default-rows="columnSettingsDefaultRows"
+      @confirm="onColumnSettingsConfirm"
+    />
   </div>
 </template>
 

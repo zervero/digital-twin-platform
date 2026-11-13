@@ -15,11 +15,14 @@ const props = withDefaults(
     ariaLabel?: string;
     /** Accessible label for the close control. */
     closeLabel?: string;
+    /** Panel width (CSS length). Default matches ui-kit narrow dialog. */
+    width?: string;
   }>(),
   {
     title: undefined,
     ariaLabel: undefined,
     closeLabel: 'Close',
+    width: undefined,
   },
 );
 
@@ -79,6 +82,11 @@ onBeforeUnmount(() => {
         aria-modal="true"
         :aria-label="ariaLabel ?? title"
         :aria-labelledby="title || $slots.title ? 'dt-dialog-title' : undefined"
+        :style="
+          width
+            ? { width, maxWidth: '100%' }
+            : undefined
+        "
       >
         <header class="dt-dialog__header">
           <h2

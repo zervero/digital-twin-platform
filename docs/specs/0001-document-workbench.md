@@ -136,6 +136,11 @@ Date, datetime range, and select columns show only the value control; clear
 via control `clearable`. **Clear this column** in the menu applies to
 text/number only.
 
+Column settings use `@dt/ui-kit` (`DtDialog`, `DtCheckbox`, `DtTextField`,
+`DtButton`) in `DocumentListColumnSettingsDialog`; vxe `customConfig` is
+disabled. Confirm applies visibility, width, freeze, align, and order via
+grid APIs + `columnPresentation` for column defs.
+
 ### Suggested schema sketch (non-normative)
 
 ```ts

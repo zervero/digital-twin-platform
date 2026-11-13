@@ -17,6 +17,7 @@
  */
 
 export { default as DtButton } from './components/DtButton.vue';
+export { default as DtCheckbox } from './components/DtCheckbox.vue';
 export { default as DtPanel } from './components/DtPanel.vue';
 export { default as DtStatusBadge } from './components/DtStatusBadge.vue';
 export { default as DtToolbar } from './components/DtToolbar.vue';

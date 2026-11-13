@@ -74,3 +74,4 @@ form / overlay controls, exposed primarily as **`Dt*` wrappers** from
   expose API (defaults may be set, not locked).
 - `DtDateRangePicker` wraps `ElDatePicker` `daterange` /
   `datetimerange` (grid column filters, future top-bar range fields).
+- `DtCheckbox` wraps `ElCheckbox` (list column settings dialog).
