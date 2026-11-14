@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router';
 
 import type { DocumentDefinition, DocumentRecord } from '@dt/document-schema';
 import { useI18n } from '@dt/i18n';
-import { DtButton, DtIcon, DtSelect } from '@dt/ui-kit';
+import { DtButton, DtIcon, DtMessage, DtSelect } from '@dt/ui-kit';
 
 import {
   resolveActionLabel,
@@ -16,6 +16,10 @@ import { resolveDocumentTitle } from '../nav.js';
 import type { DocumentDataPort } from '../ports.js';
 import { downloadListAsXlsx } from '../list-export.js';
 import { downloadListImportTemplate } from '../list-import-template.js';
+import {
+  resolveImportListOutcome,
+  type ImportDialogFeedback,
+} from '../import-dialog-feedback.js';
 import { buildListColumnFilterProps } from '../list-column-filter.js';
 import {
   compareListCellValues,
@@ -50,8 +54,6 @@ const page = ref(1);
 const pageSize = ref(props.definition.list.defaultPageSize ?? 20);
 const loading = ref(false);
 const selectedIds = ref<string[]>([]);
-const error = ref<string | null>(null);
-
 const pageSizes = computed(
   () => props.definition.list.pageSizes ?? [10, 20, 50],
 );
@@ -107,9 +109,10 @@ const columnPresentation = ref<ColumnPresentation>({});
 
 const columnFiltersVisible = ref(false);
 const moreMenuOpen = ref(false);
-const gridNotice = ref<string | null>(null);
 const moreMenuRoot = ref<HTMLElement | null>(null);
 const importDialogOpen = ref(false);
+const importSubmitting = ref(false);
+const importDialogFeedback = ref<ImportDialogFeedback | null>(null);
 
 const importDialogTitle = computed(() =>
   resolveImportDialogTitle(props.definition.list.import, t),
@@ -233,13 +236,24 @@ const dataColumns = computed(() => {
     .map((key) => buildDataColumn(byKey.get(key)!));
 });
 
+const gridChromeColumnAlign = {
+  align: 'center' as const,
+  headerAlign: 'center' as const,
+};
+
 const gridColumns = computed(() => [
-  { type: 'checkbox' as const, width: 48, fixed: 'left' as const },
+  {
+    type: 'checkbox' as const,
+    width: 48,
+    fixed: 'left' as const,
+    ...gridChromeColumnAlign,
+  },
   {
     type: 'seq' as const,
     title: t('documents.chrome.seq'),
     width: 60,
     fixed: 'left' as const,
+    ...gridChromeColumnAlign,
   },
   ...dataColumns.value,
   {
@@ -248,6 +262,7 @@ const gridColumns = computed(() => [
     width: 120,
     fixed: 'right' as const,
     slots: { default: 'rowActions' as const },
+    ...gridChromeColumnAlign,
   },
 ]);
 
@@ -274,9 +289,17 @@ function initFilters() {
   filters.value = next;
 }
 
+function showListLoadError(message: string) {
+  DtMessage.error({
+    message,
+    duration: 0,
+    showClose: true,
+  });
+}
+
 async function load() {
   loading.value = true;
-  error.value = null;
+  DtMessage.closeAll('error');
   try {
     const result = await props.port.loadList({
       page: page.value,
@@ -286,7 +309,7 @@ async function load() {
     items.value = result.items;
     total.value = result.total;
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e);
+    showListLoadError(e instanceof Error ? e.message : String(e));
   } finally {
     loading.value = false;
   }
@@ -388,13 +411,15 @@ function onExportExcel() {
 
 function onImportTrigger() {
   closeMoreMenu();
+  importDialogFeedback.value = null;
+  importSubmitting.value = false;
   importDialogOpen.value = true;
 }
 
 async function onImportDownloadTemplate() {
   const template = props.definition.list.import?.template;
   if (!template) {
-    gridNotice.value = t('documents.chrome.importTemplatePending');
+    DtMessage.warning(t('documents.chrome.importTemplatePending'));
     return;
   }
   try {
@@ -405,12 +430,62 @@ async function onImportDownloadTemplate() {
       locale: locale.value,
     });
   } catch {
-    gridNotice.value = t('documents.chrome.importTemplateFailed');
+    DtMessage.error(t('documents.chrome.importTemplateFailed'));
   }
 }
 
-function onImportConfirm(_file: File) {
-  gridNotice.value = t('documents.chrome.importPending');
+function formatImportResultMessage(
+  result: {
+    messageKey?: string;
+    messageParams?: Record<string, string | number>;
+    message?: string;
+    importedCount: number;
+  },
+): string {
+  if (result.messageKey) {
+    return t(result.messageKey, result.messageParams ?? {});
+  }
+  if (result.message) return result.message;
+  return t('documents.chrome.importSuccess', { count: result.importedCount });
+}
+
+async function onImportConfirm(file: File) {
+  const importer = props.port.importListFromFile;
+  if (!importer) {
+    importDialogFeedback.value = {
+      tone: 'warning',
+      message: t('documents.chrome.importPending'),
+    };
+    return;
+  }
+  importSubmitting.value = true;
+  importDialogFeedback.value = null;
+  try {
+    const result = await importer({
+      file,
+      definitionId: props.definition.id,
+      definition: props.definition,
+    });
+    const outcome = resolveImportListOutcome(result);
+    const message = formatImportResultMessage(result);
+
+    if (outcome === 'success') {
+      DtMessage.success(message);
+      importDialogOpen.value = false;
+      importDialogFeedback.value = null;
+      await load();
+      return;
+    }
+
+    importDialogFeedback.value = { tone: outcome, message };
+  } catch {
+    importDialogFeedback.value = {
+      tone: 'error',
+      message: t('documents.chrome.importFailed'),
+    };
+  } finally {
+    importSubmitting.value = false;
+  }
 }
 
 onMounted(() => {
@@ -548,9 +623,6 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <p v-if="gridNotice" class="dt-doc-list__notice">{{ gridNotice }}</p>
-    <p v-if="error" class="dt-doc-list__error" role="alert">{{ error }}</p>
-
     <div class="dt-doc-list__grid">
       <vxe-grid
         ref="gridRef"
@@ -647,6 +719,8 @@ onUnmounted(() => {
     <DocumentListImportDialog
       v-model:open="importDialogOpen"
       :title="importDialogTitle"
+      :submitting="importSubmitting"
+      :feedback="importDialogFeedback"
       @confirm="onImportConfirm"
       @download-template="onImportDownloadTemplate"
     />
@@ -741,11 +815,6 @@ onUnmounted(() => {
 .dt-doc-list__more-item:hover {
   background: var(--dt-bg-surface-hover);
 }
-.dt-doc-list__notice {
-  margin: 0;
-  font-size: var(--dt-text-sm);
-  color: var(--dt-text-secondary);
-}
 .dt-doc-list__selection {
   font-size: 12px;
   color: var(--dt-text-secondary, #667085);
@@ -756,9 +825,6 @@ onUnmounted(() => {
 }
 .dt-doc-list__row-action + .dt-doc-list__row-action {
   margin-left: 8px;
-}
-.dt-doc-list__error {
-  color: var(--dt-accent-danger, #d92d20);
 }
 .dt-doc-list__pager {
   display: flex;

@@ -2,14 +2,18 @@
 import { computed, ref, watch } from 'vue';
 
 import { useI18n } from '@dt/i18n';
-import { DtButton, DtDialog, DtIcon } from '@dt/ui-kit';
+import { DtAlert, DtButton, DtDialog, DtIcon } from '@dt/ui-kit';
 
 const ACCEPT = '.xls,.xlsx';
+
+import type { ImportDialogFeedback } from '../import-dialog-feedback.js';
 
 const props = defineProps<{
   open: boolean;
   /** Resolved dialog title (module-specific or default). */
   title: string;
+  submitting?: boolean;
+  feedback?: ImportDialogFeedback | null;
 }>();
 
 const emit = defineEmits<{
@@ -54,9 +58,8 @@ function onDownloadTemplate() {
 
 function onConfirm() {
   const file = selectedFile.value;
-  if (!file) return;
+  if (!file || props.submitting) return;
   emit('confirm', file);
-  close();
 }
 </script>
 
@@ -68,6 +71,15 @@ function onConfirm() {
     width="min(520px, calc(100vw - 48px))"
     @update:open="emit('update:open', $event)"
   >
+    <DtAlert
+      v-if="feedback"
+      class="dt-list-import__feedback"
+      :type="feedback.tone"
+      :title="feedback.message"
+      :closable="false"
+      show-icon
+    />
+
     <p class="dt-list-import__intro">
       <span>{{ t('documents.chrome.importDialogIntro') }}</span>
       <button
@@ -113,14 +125,26 @@ function onConfirm() {
     />
 
     <template #footer>
-      <DtButton variant="primary" :disabled="!canImport" @click="onConfirm">
-        {{ t('documents.chrome.importSubmit') }}
+      <DtButton
+        variant="primary"
+        :disabled="!canImport || submitting"
+        @click="onConfirm"
+      >
+        {{
+          submitting
+            ? t('documents.chrome.importSubmitting')
+            : t('documents.chrome.importSubmit')
+        }}
       </DtButton>
     </template>
   </DtDialog>
 </template>
 
 <style scoped>
+.dt-list-import__feedback {
+  margin: 0 0 var(--dt-space-md, 12px);
+}
+
 .dt-list-import__intro {
   margin: 0 0 var(--dt-space-md, 12px);
   font-size: var(--dt-text-sm, 12px);

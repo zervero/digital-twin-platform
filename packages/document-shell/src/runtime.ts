@@ -2,8 +2,17 @@
  * Non-Vue framework surface for document modules / hosts that only need
  * registry + ports (avoids pulling SFC types into plain `tsc` packages).
  */
-export type { DocumentDataPort } from './ports.js';
-export { createMemoryDocumentPort } from './memory-port.js';
+export type {
+  DocumentDataPort,
+  ImportListFromFileRequest,
+  ImportListFromFileOutcome,
+  ImportListFromFileResult,
+} from './ports.js';
+export {
+  createMemoryDocumentPort,
+  type MemoryDocumentPortOptions,
+  type MemoryImportListHandler,
+} from './memory-port.js';
 export {
   getRegisteredDocument,
   listRegisteredDocuments,

@@ -16,6 +16,8 @@
  * `Dt*` wrappers; prefer those over raw `el-*` in app code.
  */
 
+export { DtMessage } from './dt-message.js';
+export { default as DtAlert } from './components/DtAlert.vue';
 export { default as DtButton } from './components/DtButton.vue';
 export { default as DtCheckbox } from './components/DtCheckbox.vue';
 export { default as DtPanel } from './components/DtPanel.vue';
@@ -43,3 +45,10 @@ export {
   type DtUiLocale,
 } from './i18n/element-locale.js';
 export type { DatePickerInstance } from 'element-plus';
+export type {
+  MessageHandler,
+  MessageOptions,
+  MessageParams,
+  MessagePlacement,
+  MessageType,
+} from 'element-plus';

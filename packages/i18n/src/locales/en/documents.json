@@ -52,8 +52,11 @@
       "importUploadClick": "Click to upload",
       "importSupportedExtensions": "Supported: .xls, .xlsx",
       "importSubmit": "Import",
+      "importSubmitting": "Importing…",
       "importTemplatePending": "System template download is not available in V1.",
       "importTemplateFailed": "Template download failed. Try again or contact an administrator.",
+      "importSuccess": "Imported {count} row(s)",
+      "importFailed": "Import failed. Check the file format or try again.",
       "importPending": "Import is not wired yet in V1; file received.",
       "gridFilterFrom": "From",
       "gridFilterTo": "To"
@@ -113,6 +116,8 @@
       "sowDeath": {
         "title": "Sow death",
         "importTitle": "Import sow death data",
+        "importSuccess": "Imported {count} sow death record(s)",
+        "importEmpty": "No data rows found in the template",
         "deathDate": "Death date",
         "deathType": "Death type",
         "deathReason": "Death reason",

@@ -6,7 +6,8 @@ Accepted. First introduced after the V1 closure as the minimal way to
 keep the presentational layer theme-able without pulling in Tailwind or
 any other CSS framework. SPEC 0005 (2026-11-12) retunes the shared
 rhythm: 8px spacing, 14px body, 36px controls, and a focus ring.
-Form fields (`DtTextField`, `DtSelect`, `DtDatePicker`, `DtButton`)
+Form fields (`DtTextField`, `DtSelect`, `DtDatePicker`, `DtButton`) and
+feedback (`DtAlert`, Element Plus Alert API; `DtMessage` toast API)
 take that focus and height from Element Plus (ADR 0025). Components
 must keep using `var(--dt-*)` rather than local hex or one-off radii.
 
@@ -69,7 +70,7 @@ preset before login).
 | --- | --- | --- |
 | Default tokens | `packages/ui-kit/src/styles/tokens.css` (via `@dt/ui-kit/styles`) | Dark on `:root`; light under `:root[data-theme="light"]`. Do not rely on a stale `dist/` copy for HMR. |
 | Element styles | `@dt/ui-kit/element-styles` | On-demand Element component CSS, then `element-bridge.css` (must load after Element's `el-var.css`) |
-| Element bridge | `packages/ui-kit/src/styles/element-bridge.css` | Maps `--el-*` → `--dt-*` on `html:root` so light/dark + accent sync (ADR 0025 / SPEC 0003) |
+| Element bridge | `packages/ui-kit/src/styles/element-bridge.css` | Maps `--el-*` → `--dt-*` on `html:root` so light/dark + accent sync (ADR 0025 / SPEC 0003). Semantic tints: `*-light-9` → `--dt-status-*-bg`, `*-light-8` → borders (Alert / Tag / Message-ready). New `Dt*` wrappers: see SPEC 0003 tint checklist. |
 | Apply helper | `packages/app-shell/src/theme/apply-accent.ts` | Writes `--dt-accent-primary` (+ hover) on `document.documentElement`; custom hex must be in a usable luminance band and reach ~2.5:1 against white primary-button labels (not 4.5:1 body text) |
 | Preference store | `packages/app-shell/src/stores/appearance-store.ts` | Accent preset / custom hex **and** `colorMode` (`light` \| `dark` \| `system`); persists under `localStorage` key `dt.appearance.v1` |
 | Color mode apply | `packages/app-shell/src/theme/apply-theme.ts` | Writes resolved `data-theme` + `color-scheme` on `document.documentElement` (SPEC 0002) |

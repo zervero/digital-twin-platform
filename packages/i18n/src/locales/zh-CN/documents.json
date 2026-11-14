@@ -52,8 +52,11 @@
       "importUploadClick": "点击上传",
       "importSupportedExtensions": "支持扩展名：xls、xlsx",
       "importSubmit": "导入",
+      "importSubmitting": "正在导入…",
       "importTemplatePending": "V1 暂未提供系统模板下载。",
       "importTemplateFailed": "模板下载失败，请稍后重试或联系管理员。",
+      "importSuccess": "已导入 {count} 条",
+      "importFailed": "导入失败，请检查文件格式或稍后重试。",
       "importPending": "V1 暂未接入导入管线，已读取所选文件。",
       "gridFilterFrom": "起",
       "gridFilterTo": "止"
@@ -113,6 +116,8 @@
       "sowDeath": {
         "title": "母猪死亡",
         "importTitle": "导入母猪死亡数据",
+        "importSuccess": "成功导入 {count} 条母猪死亡单据",
+        "importEmpty": "模板中没有可导入的数据行",
         "deathDate": "死亡日期",
         "deathType": "死亡类型",
         "deathReason": "死亡原因",

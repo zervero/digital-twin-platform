@@ -21,6 +21,24 @@ html:root {
   --el-color-error: var(--dt-accent-danger);
   --el-color-info: var(--dt-text-secondary);
 
+  /*
+   * Semantic tint scale (ElAlert, ElTag, ElMessage, …).
+   * EP defaults bake in “documentation site” pastels on :root; remap so
+   * `is-light` / tag surfaces track `--dt-*` in dark and light mode.
+   * When adding a new Dt* wrapper, grep `element-plus/theme-chalk/el-<name>.css`
+   * for `el-color-(success|warning|error|danger|info)-light-` (SPEC 0003).
+   */
+  --el-color-success-light-9: var(--dt-status-online-bg);
+  --el-color-success-light-8: var(--dt-status-online-border);
+  --el-color-warning-light-9: var(--dt-status-warning-bg);
+  --el-color-warning-light-8: var(--dt-status-warning-border);
+  --el-color-danger-light-9: var(--dt-status-alarm-bg);
+  --el-color-danger-light-8: var(--dt-status-alarm-border);
+  --el-color-error-light-9: var(--dt-status-alarm-bg);
+  --el-color-error-light-8: var(--dt-status-alarm-border);
+  --el-color-info-light-9: var(--dt-bg-surface);
+  --el-color-info-light-8: var(--dt-border-subtle);
+
   --el-bg-color: var(--dt-bg-elevated);
   --el-bg-color-page: var(--dt-bg-base);
   --el-bg-color-overlay: var(--dt-bg-elevated);

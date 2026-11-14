@@ -20,7 +20,8 @@
   },
   "dependencies": {
     "@dt/document-schema": "workspace:*",
-    "@dt/document-shell": "workspace:*"
+    "@dt/document-shell": "workspace:*",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

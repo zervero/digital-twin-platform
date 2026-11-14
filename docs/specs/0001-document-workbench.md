@@ -157,6 +157,15 @@ Module-owned templates live under
 with `list.import.template` `kind: 'localeUrls'` (`fallbackLocale: 'en'`).
 Shell resolves the active UI locale, then English, then triggers download.
 
+On **Import** confirm, `DocumentListPage` calls
+`DocumentDataPort.importListFromFile` when implemented; otherwise shows
+`documents.chrome.importPending`. Module demo: `sow-death/import-list.ts`
+parses the locale template xlsx and appends rows via `createMemoryDocumentPort`
+options. The import dialog stays open until the port returns `outcome: 'success'`;
+`warning` / `error` show inline feedback (`DtAlert`) and leave the dialog open
+for retry. On success, list chrome shows a `DtMessage` toast; list `loadList`
+failures use `DtMessage.error` (persistent, closable) instead of inline copy.
+
 ### Suggested schema sketch (non-normative)
 
 ```ts

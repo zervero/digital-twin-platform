@@ -356,6 +356,9 @@ importers:
       '@dt/document-shell':
         specifier: workspace:*
         version: link:../document-shell
+      xlsx:
+        specifier: ^0.18.5
+        version: 0.18.5
     devDependencies:
       typescript:
         specifier: ^5.6.3

@@ -42,6 +42,9 @@ form / overlay controls, exposed primarily as **`Dt*` wrappers** from
 - [ ] Agents: new Element-backed `Dt*` controls must passthrough
       props / events / slots / expose (ADR 0025 §2a).
 - [ ] Docs: ui-kit tokens / workspace note the Element bridge.
+- [ ] New Element-backed `Dt*`: grep `element-plus/theme-chalk/el-<component>.css`
+      for `el-color-(success|warning|error|danger|info)-light-` and extend
+      `element-bridge.css` before shipping; smoke-test in **dark** default theme.
 
 ## Affected packages / surfaces
 
@@ -75,3 +78,23 @@ form / overlay controls, exposed primarily as **`Dt*` wrappers** from
 - `DtDateRangePicker` wraps `ElDatePicker` `daterange` /
   `datetimerange` (grid column filters, future top-bar range fields).
 - `DtCheckbox` wraps `ElCheckbox` (list column settings dialog).
+- `DtAlert` wraps `ElAlert` (inline success / warning / error feedback;
+  import dialog and future form surfaces).
+- `DtMessage` wraps imperative `ElMessage` (toast feedback after actions).
+  Prefer `import { DtMessage } from '@dt/ui-kit'` over raw `ElMessage` in apps.
+
+### Element theme bridge — semantic tint checklist
+
+Form controls mostly use `--el-fill-*`, `--el-border-*`, and
+`--el-color-primary-light-*` (already bridged). **Display / feedback**
+components often use per-type `*-light-8` (border) and `*-light-9`
+(background) — ElTag, ElMessage, ElAlert, etc.
+
+Before merging a new `Dt*` wrapper:
+
+1. `rg 'el-color-(success|warning|error|danger|info)-light-' node_modules/element-plus/theme-chalk/el-<component>.css`
+2. For each hit, map the level in `packages/ui-kit/src/styles/element-bridge.css`
+   (`light-9` → `--dt-status-*-bg`, `light-8` → `--dt-status-*-border`
+   or `--dt-border-subtle` for `info`).
+3. Manually verify the control inside a dark dialog or panel (default
+   `:root` theme).

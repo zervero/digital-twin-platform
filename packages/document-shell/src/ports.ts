@@ -17,6 +17,27 @@ export interface ImportTemplateDownloadRequest {
   readonly template: ListImportTemplateApi;
 }
 
+export interface ImportListFromFileRequest {
+  readonly file: File;
+  readonly definitionId: string;
+  readonly definition: DocumentDefinition;
+}
+
+export type ImportListFromFileOutcome = 'success' | 'warning' | 'error';
+
+/** Returned to shell for dialog feedback + list refresh (SPEC 0004 messageKey). */
+export interface ImportListFromFileResult {
+  readonly importedCount: number;
+  /**
+   * `success` closes the import dialog; `warning` / `error` keep it open.
+   * Defaults to `success` when `importedCount > 0`, else `warning`.
+   */
+  readonly outcome?: ImportListFromFileOutcome;
+  readonly messageKey?: string;
+  readonly messageParams?: Record<string, string | number>;
+  readonly message?: string;
+}
+
 /**
  * Data ports injected by the host (mock, BFF adapter, etc.).
  */
@@ -32,4 +53,8 @@ export interface DocumentDataPort {
   downloadImportTemplate?(
     request: ImportTemplateDownloadRequest,
   ): Promise<ImportTemplateDownload>;
+  /** Business import after user confirms a file in the list import dialog. */
+  importListFromFile?(
+    request: ImportListFromFileRequest,
+  ): Promise<ImportListFromFileResult>;
 }
