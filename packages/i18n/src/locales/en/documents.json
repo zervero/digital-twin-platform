@@ -46,6 +46,14 @@
       "moreActions": "More actions",
       "exportExcel": "Export to Excel",
       "importData": "Import data",
+      "importDialogClose": "Close",
+      "importDialogIntro": "Batch import: use the system template where possible.",
+      "importDialogDownloadTemplate": "Download system template",
+      "importUploadClick": "Click to upload",
+      "importSupportedExtensions": "Supported: .xls, .xlsx",
+      "importSubmit": "Import",
+      "importTemplatePending": "System template download is not available in V1.",
+      "importTemplateFailed": "Template download failed. Try again or contact an administrator.",
       "importPending": "Import is not wired yet in V1; file received.",
       "gridFilterFrom": "From",
       "gridFilterTo": "To"
@@ -104,6 +112,7 @@
     "modules": {
       "sowDeath": {
         "title": "Sow death",
+        "importTitle": "Import sow death data",
         "deathDate": "Death date",
         "deathType": "Death type",
         "deathReason": "Death reason",

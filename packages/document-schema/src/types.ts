@@ -85,6 +85,42 @@ export interface ActionDefinition {
   readonly requiresClean?: boolean;
 }
 
+/** Same-origin or absolute HTTPS template link. */
+export interface ListImportTemplateUrl {
+  readonly kind: 'url';
+  readonly href: string;
+  readonly downloadName?: string;
+}
+
+/** BFF / port-backed template (binary stream). */
+export interface ListImportTemplateApi {
+  readonly kind: 'api';
+  readonly path: string;
+  readonly method?: 'GET' | 'POST';
+  readonly downloadName?: string;
+}
+
+/** Module-owned templates per locale (`en`, `zh-CN`, …). */
+export interface ListImportTemplateLocaleUrls {
+  readonly kind: 'localeUrls';
+  readonly urls: Readonly<Record<string, string>>;
+  /** Used when active locale has no entry (default `en`). */
+  readonly fallbackLocale?: string;
+  readonly downloadName?: string;
+}
+
+export type ListImportTemplateSource =
+  | ListImportTemplateUrl
+  | ListImportTemplateApi
+  | ListImportTemplateLocaleUrls;
+
+/** List import dialog chrome (shell); optional per document module. */
+export interface DocumentListImportDefinition {
+  readonly dialogTitle?: string;
+  readonly dialogTitleKey?: string;
+  readonly template?: ListImportTemplateSource;
+}
+
 export interface DocumentListDefinition {
   readonly filters: readonly FieldDefinition[];
   readonly columns: readonly ColumnDefinition[];
@@ -92,6 +128,7 @@ export interface DocumentListDefinition {
   readonly toolbar: readonly ActionDefinition[];
   readonly pageSizes?: readonly number[];
   readonly defaultPageSize?: number;
+  readonly import?: DocumentListImportDefinition;
 }
 
 export interface DocumentLinesDefinition {

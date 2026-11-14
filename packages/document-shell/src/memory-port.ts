@@ -4,7 +4,8 @@ import type {
 } from '@dt/document-schema';
 import { cloneDocument } from '@dt/document-schema';
 
-import type { DocumentDataPort } from './ports.js';
+import { buildImportTemplateBlobFromDefinition } from './list-import-template.js';
+import type { DocumentDataPort, ImportTemplateDownloadRequest } from './ports.js';
 
 function matchesFilters(
   row: DocumentRecord,
@@ -93,6 +94,19 @@ export function createMemoryDocumentPort(
     },
     async listAttachments() {
       return [];
+    },
+    async downloadImportTemplate(
+      request: ImportTemplateDownloadRequest,
+    ) {
+      const headers = request.definition.list.columns.map((col) => col.label);
+      const blob = buildImportTemplateBlobFromDefinition(
+        request.definition,
+        headers,
+      );
+      const filename =
+        request.template.downloadName ??
+        `${request.definitionId}-import-template.xlsx`;
+      return { blob, filename };
     },
   };
 }

@@ -1,9 +1,11 @@
 import type {
   ColumnDefinition,
   DocumentDefinition,
+  DocumentListImportDefinition,
   DocumentRecord,
   FieldDefinition,
   ListColumnFilterEditor,
+  ListImportTemplateSource,
   ValidationIssue,
 } from './types.js';
 
@@ -15,6 +17,57 @@ const LIST_COLUMN_FILTER_EDITORS: readonly ListColumnFilterEditor[] = [
   'dateRange',
   'dateTimeRange',
 ];
+
+function validateListImport(importDef: DocumentListImportDefinition, docId: string): void {
+  const tpl = importDef.template;
+  if (!tpl) return;
+  validateListImportTemplate(tpl, docId);
+}
+
+function validateListImportTemplate(
+  tpl: ListImportTemplateSource,
+  docId: string,
+): void {
+  if (tpl.kind === 'url') {
+    if (!tpl.href?.trim()) {
+      throw new Error(
+        `DocumentDefinition(${docId}): list.import.template url.href required`,
+      );
+    }
+    return;
+  }
+  if (tpl.kind === 'api') {
+    if (!tpl.path?.trim()) {
+      throw new Error(
+        `DocumentDefinition(${docId}): list.import.template api.path required`,
+      );
+    }
+    if (tpl.method && tpl.method !== 'GET' && tpl.method !== 'POST') {
+      throw new Error(
+        `DocumentDefinition(${docId}): list.import.template api.method invalid`,
+      );
+    }
+    return;
+  }
+  if (tpl.kind === 'localeUrls') {
+    const keys = Object.keys(tpl.urls ?? {});
+    if (keys.length === 0) {
+      throw new Error(
+        `DocumentDefinition(${docId}): list.import.template localeUrls.urls required`,
+      );
+    }
+    const fallback = tpl.fallbackLocale ?? 'en';
+    if (!tpl.urls[fallback]) {
+      throw new Error(
+        `DocumentDefinition(${docId}): list.import.template localeUrls missing fallback ${fallback}`,
+      );
+    }
+    return;
+  }
+  throw new Error(
+    `DocumentDefinition(${docId}): list.import.template kind invalid`,
+  );
+}
 
 function validateListColumns(columns: readonly ColumnDefinition[], docId: string): void {
   for (const col of columns) {
@@ -55,6 +108,9 @@ export function assertDocumentDefinition(def: DocumentDefinition): void {
     throw new Error(`DocumentDefinition(${def.id}): detail.lines.columns required`);
   }
   validateListColumns(def.list.columns, def.id);
+  if (def.list.import) {
+    validateListImport(def.list.import, def.id);
+  }
 }
 
 function validateFields(

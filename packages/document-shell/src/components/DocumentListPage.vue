@@ -7,10 +7,15 @@ import type { DocumentDefinition, DocumentRecord } from '@dt/document-schema';
 import { useI18n } from '@dt/i18n';
 import { DtButton, DtIcon, DtSelect } from '@dt/ui-kit';
 
-import { resolveActionLabel, resolveLabel } from '../i18n-label.js';
+import {
+  resolveActionLabel,
+  resolveImportDialogTitle,
+  resolveLabel,
+} from '../i18n-label.js';
 import { resolveDocumentTitle } from '../nav.js';
 import type { DocumentDataPort } from '../ports.js';
 import { downloadListAsXlsx } from '../list-export.js';
+import { downloadListImportTemplate } from '../list-import-template.js';
 import { buildListColumnFilterProps } from '../list-column-filter.js';
 import {
   compareListCellValues,
@@ -18,6 +23,7 @@ import {
 } from '../list-sort.js';
 import DocumentFilterBar from './DocumentFilterBar.vue';
 import DocumentListColumnSettingsDialog from './DocumentListColumnSettingsDialog.vue';
+import DocumentListImportDialog from './DocumentListImportDialog.vue';
 import {
   applyListGridColumnSettings,
   buildDefaultListGridColumnSettingsRows,
@@ -103,7 +109,11 @@ const columnFiltersVisible = ref(false);
 const moreMenuOpen = ref(false);
 const gridNotice = ref<string | null>(null);
 const moreMenuRoot = ref<HTMLElement | null>(null);
-const importInputRef = ref<HTMLInputElement | null>(null);
+const importDialogOpen = ref(false);
+
+const importDialogTitle = computed(() =>
+  resolveImportDialogTitle(props.definition.list.import, t),
+);
 
 const gridListId = computed(() => `dt-doc-list-${props.definition.id}`);
 
@@ -378,14 +388,28 @@ function onExportExcel() {
 
 function onImportTrigger() {
   closeMoreMenu();
-  importInputRef.value?.click();
+  importDialogOpen.value = true;
 }
 
-function onImportFileSelected(event: Event) {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  input.value = '';
-  if (!file) return;
+async function onImportDownloadTemplate() {
+  const template = props.definition.list.import?.template;
+  if (!template) {
+    gridNotice.value = t('documents.chrome.importTemplatePending');
+    return;
+  }
+  try {
+    await downloadListImportTemplate(template, {
+      definitionId: props.definition.id,
+      definition: props.definition,
+      port: props.port,
+      locale: locale.value,
+    });
+  } catch {
+    gridNotice.value = t('documents.chrome.importTemplateFailed');
+  }
+}
+
+function onImportConfirm(_file: File) {
   gridNotice.value = t('documents.chrome.importPending');
 }
 
@@ -521,15 +545,6 @@ onUnmounted(() => {
             </button>
           </div>
         </div>
-        <input
-          ref="importInputRef"
-          type="file"
-          class="dt-doc-list__import-input"
-          accept=".csv,.xlsx,.xls"
-          tabindex="-1"
-          aria-hidden="true"
-          @change="onImportFileSelected"
-        />
       </div>
     </div>
 
@@ -628,6 +643,13 @@ onUnmounted(() => {
       :default-rows="columnSettingsDefaultRows"
       @confirm="onColumnSettingsConfirm"
     />
+
+    <DocumentListImportDialog
+      v-model:open="importDialogOpen"
+      :title="importDialogTitle"
+      @confirm="onImportConfirm"
+      @download-template="onImportDownloadTemplate"
+    />
   </div>
 </template>
 
@@ -718,13 +740,6 @@ onUnmounted(() => {
 }
 .dt-doc-list__more-item:hover {
   background: var(--dt-bg-surface-hover);
-}
-.dt-doc-list__import-input {
-  position: absolute;
-  width: 0;
-  height: 0;
-  opacity: 0;
-  pointer-events: none;
 }
 .dt-doc-list__notice {
   margin: 0;

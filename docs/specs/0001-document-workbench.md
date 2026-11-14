@@ -145,6 +145,18 @@ List **Export Excel** downloads the **current loaded page** as a `.xlsx` file
 via SheetJS (`xlsx` in `document-shell`), with header labels from i18n and
 column keys from `list.columns`.
 
+**Import data** opens `DocumentListImportDialog` (`DtDialog`). Dialog title
+comes from `list.import.dialogTitleKey` / `dialogTitle`, defaulting to
+`documents.chrome.importData`. Confirm stays disabled until a `.xls` / `.xlsx`
+file is chosen. **Download system template** is driven by
+`list.import.template` (`kind`: `url` absolute/same-origin or Vite-bundled href,
+`localeUrls` per-locale href map with English fallback, or `api` binary from
+`DocumentDataPort.downloadImportTemplate` / credentialed `fetch` fallback).
+Module-owned templates live under
+`packages/document-modules/src/<type>/templates/<locale>/import-template.xlsx`
+with `list.import.template` `kind: 'localeUrls'` (`fallbackLocale: 'en'`).
+Shell resolves the active UI locale, then English, then triggers download.
+
 ### Suggested schema sketch (non-normative)
 
 ```ts

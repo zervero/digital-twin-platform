@@ -46,6 +46,14 @@
       "moreActions": "更多操作",
       "exportExcel": "导出 Excel",
       "importData": "导入数据",
+      "importDialogClose": "关闭",
+      "importDialogIntro": "批量导入数据，建议您按照系统模板填写，",
+      "importDialogDownloadTemplate": "点击下载系统模板",
+      "importUploadClick": "点击上传",
+      "importSupportedExtensions": "支持扩展名：xls、xlsx",
+      "importSubmit": "导入",
+      "importTemplatePending": "V1 暂未提供系统模板下载。",
+      "importTemplateFailed": "模板下载失败，请稍后重试或联系管理员。",
       "importPending": "V1 暂未接入导入管线，已读取所选文件。",
       "gridFilterFrom": "起",
       "gridFilterTo": "止"
@@ -104,6 +112,7 @@
     "modules": {
       "sowDeath": {
         "title": "母猪死亡",
+        "importTitle": "导入母猪死亡数据",
         "deathDate": "死亡日期",
         "deathType": "死亡类型",
         "deathReason": "死亡原因",

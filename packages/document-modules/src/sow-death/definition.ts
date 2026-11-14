@@ -1,6 +1,8 @@
 import type { DocumentDefinition } from '@dt/document-schema';
 import { assertDocumentDefinition } from '@dt/document-schema';
 
+import { sowDeathImportTemplate } from './import-template.js';
+
 const A = {
   create: { id: 'create' as const, label: '新增', labelKey: 'documents.actions.create' },
   edit: { id: 'edit' as const, label: '修改', labelKey: 'documents.actions.edit' },
@@ -186,6 +188,10 @@ export const sowDeathDefinition: DocumentDefinition = {
     ],
     pageSizes: [10, 15, 20, 50, 100],
     defaultPageSize: 20,
+    import: {
+      dialogTitleKey: 'documents.modules.sowDeath.importTitle',
+      template: sowDeathImportTemplate,
+    },
   },
   detail: {
     header: [

@@ -40,6 +40,19 @@ describe('assertDocumentDefinition', () => {
     expect(() => assertDocumentDefinition(bad)).toThrow(/id/);
   });
 
+  it('requires localeUrls fallback locale', () => {
+    const bad: DocumentDefinition = {
+      ...miniDefinition,
+      list: {
+        ...miniDefinition.list,
+        import: {
+          template: { kind: 'localeUrls', urls: { 'zh-CN': '/z.xlsx' } },
+        },
+      },
+    };
+    expect(() => assertDocumentDefinition(bad)).toThrow(/fallback/);
+  });
+
   it('rejects select listFilter without options', () => {
     const bad: DocumentDefinition = {
       ...miniDefinition,

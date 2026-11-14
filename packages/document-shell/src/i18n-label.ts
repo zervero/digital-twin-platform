@@ -41,6 +41,25 @@ export function resolvePlaceholder(
   return translateOrFallback(t, item.placeholderKey, fallback);
 }
 
+export interface ImportDialogTitled {
+  readonly dialogTitle?: string;
+  readonly dialogTitleKey?: string;
+}
+
+/** List import dialog title; defaults to `documents.chrome.importData`. */
+export function resolveImportDialogTitle(
+  importDef: ImportDialogTitled | undefined,
+  t: TranslateFn,
+): string {
+  const fallback = t('documents.chrome.importData');
+  if (!importDef) return fallback;
+  return translateOrFallback(
+    t,
+    importDef.dialogTitleKey,
+    importDef.dialogTitle ?? fallback,
+  );
+}
+
 export function resolveActionLabel(
   action: Labeled & { readonly id: string },
   t: TranslateFn,
