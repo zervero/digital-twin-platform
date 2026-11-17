@@ -1,20 +1,38 @@
 /**
  * Web app environment.
  *
- * Reads Vite env vars at build time. Defaults to a localhost
- * BFF so the dev server works without configuration.
+ * Vite injects `import.meta.env.VITE_*` at build time per `--mode`
+ * (see `apps/web/.env.<mode>`). Use `readEnv()` at startup.
  *
- * V3.0: VITE_AUTH_MODE picks between the mock auth provider
- * (the V1 / V2 dev loop) and the OIDC redirect flow. The BFF
- * also reads AUTH_PROVIDER, but the SPA needs to know which
- * login button to render before the first request lands.
+ * V3.0: VITE_AUTH_MODE picks mock vs OIDC login chrome.
  */
 
 export type AuthMode = 'mock' | 'oidc';
 
+export const WEB_DEPLOYMENT_ENVIRONMENTS = [
+  'development',
+  'test',
+  'staging',
+  'production',
+] as const;
+
+export type DeploymentEnvironment = (typeof WEB_DEPLOYMENT_ENVIRONMENTS)[number];
+
 export interface WebEnv {
   bffUrl: string;
   authMode: AuthMode;
+  deploymentEnvironment: DeploymentEnvironment;
+}
+
+function readEnum<T extends string>(
+  raw: unknown,
+  allowed: readonly T[],
+  fallback: T,
+): T {
+  if (typeof raw === 'string' && (allowed as readonly string[]).includes(raw)) {
+    return raw as T;
+  }
+  return fallback;
 }
 
 function readAuthMode(): AuthMode {
@@ -23,8 +41,32 @@ function readAuthMode(): AuthMode {
   return 'mock';
 }
 
+function deploymentFromViteMode(mode: string): DeploymentEnvironment {
+  if (mode === 'staging') return 'staging';
+  if (mode === 'test') return 'test';
+  if (mode === 'production') return 'production';
+  return 'development';
+}
+
 export function readEnv(): WebEnv {
   const env = import.meta.env;
-  const bffUrl = typeof env.VITE_BFF_URL === 'string' ? env.VITE_BFF_URL : 'http://localhost:3001';
-  return { bffUrl, authMode: readAuthMode() };
+  const modeFallback = deploymentFromViteMode(
+    typeof env.MODE === 'string' ? env.MODE : 'development',
+  );
+  const deploymentEnvironment = readEnum(
+    env.VITE_DEPLOYMENT_ENVIRONMENT,
+    WEB_DEPLOYMENT_ENVIRONMENTS,
+    modeFallback,
+  );
+
+  const explicitBff =
+    typeof env.VITE_BFF_URL === 'string' ? env.VITE_BFF_URL.trim() : '';
+  const bffUrl =
+    explicitBff !== ''
+      ? explicitBff
+      : deploymentEnvironment === 'development'
+        ? 'http://localhost:3001'
+        : '';
+
+  return { bffUrl, authMode: readAuthMode(), deploymentEnvironment };
 }

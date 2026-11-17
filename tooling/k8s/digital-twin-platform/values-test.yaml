@@ -1,0 +1,24 @@
+# Test / QA overlay (integration clusters).
+#
+#   helm upgrade dtp tooling/k8s/digital-twin-platform \
+#     -f values-test.yaml
+#
+# Build the web image with `DT_DEPLOY_ENV=test` (or mode test).
+
+bff:
+  replicaCount: 1
+  config:
+    logLevel: debug
+    nodeEnv: production
+    deploymentEnvironment: test
+    authProvider: mock
+
+web:
+  replicaCount: 1
+
+global:
+  ingress:
+    enabled: false
+
+  certManager:
+    enabled: false

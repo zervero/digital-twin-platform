@@ -1,9 +1,9 @@
 /**
  * Web entry point.
  *
- * Boots the shared app shell with a real ApiClient. The BFF URL comes from
- * `VITE_BFF_URL` and falls back to localhost. The auth mode comes from
- * `VITE_AUTH_MODE` (mock | oidc).
+ * Boots the shared app shell with a real ApiClient. Build-time env comes
+ * from `readEnv()` (`VITE_DEPLOYMENT_ENVIRONMENT`, `VITE_BFF_URL`,
+ * `VITE_AUTH_MODE`). See `apps/web/.env.<mode>`.
  *
  * V2.2 wires the sample `helloPlugin` into the shell so the
  * extension-point surface is exercised on every dev run. Remove

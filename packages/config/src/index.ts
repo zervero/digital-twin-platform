@@ -20,6 +20,9 @@
  *   packages (BFF, `@dt/auth-oidc`) can read it without re-parsing env.
  */
 
+import type { DeploymentEnvironment } from './deployment-environment.js';
+import { DEPLOYMENT_ENVIRONMENTS } from './deployment-environment.js';
+
 export function readString(value: string | undefined, fallback: string): string {
   if (value === undefined || value === '') return fallback;
   return value;
@@ -79,6 +82,11 @@ export type AuthProvider = 'mock' | 'oidc';
 
 export const ALLOWED_AUTH_PROVIDERS = ['mock', 'oidc'] as const;
 
+export {
+  DEPLOYMENT_ENVIRONMENTS,
+  type DeploymentEnvironment,
+} from './deployment-environment.js';
+
 /**
  * OIDC issuer config. Required when `AUTH_PROVIDER=oidc` in
  * production; in dev / test, the env gate may run with this
@@ -104,6 +112,11 @@ export interface OidcConfig {
 export interface AppEnv {
   nodeEnv: 'development' | 'production' | 'test';
   production: boolean;
+  /**
+   * Logical deploy target (test / staging / production). Distinct from
+   * `NODE_ENV`; defaults from `NODE_ENV` when `DEPLOYMENT_ENVIRONMENT` unset.
+   */
+  deploymentEnvironment: DeploymentEnvironment;
   logLevel: 'debug' | 'info' | 'warn' | 'error';
   port: number;
   authProvider?: AuthProvider;
@@ -116,6 +129,14 @@ export interface AppEnv {
   oidc?: OidcConfig;
 }
 
+function defaultDeploymentEnvironment(
+  nodeEnv: AppEnv['nodeEnv'],
+): DeploymentEnvironment {
+  if (nodeEnv === 'production') return 'production';
+  if (nodeEnv === 'test') return 'test';
+  return 'development';
+}
+
 export function readAppEnv(env: NodeJS.ProcessEnv = process.env): AppEnv {
   const nodeEnv = readEnum(
     env['NODE_ENV'],
@@ -123,6 +144,11 @@ export function readAppEnv(env: NodeJS.ProcessEnv = process.env): AppEnv {
     'development',
   );
   const production = nodeEnv === 'production';
+  const deploymentEnvironment = readEnum(
+    env['DEPLOYMENT_ENVIRONMENT'],
+    DEPLOYMENT_ENVIRONMENTS,
+    defaultDeploymentEnvironment(nodeEnv),
+  );
 
   const authProviderRaw = env['AUTH_PROVIDER'];
   let authProvider: AuthProvider | undefined;
@@ -185,6 +211,7 @@ export function readAppEnv(env: NodeJS.ProcessEnv = process.env): AppEnv {
   return {
     nodeEnv,
     production,
+    deploymentEnvironment,
     logLevel: readEnum(env['LOG_LEVEL'], ['debug', 'info', 'warn', 'error'] as const, 'info'),
     port: readInt(env['PORT'], 3001),
     authProvider,

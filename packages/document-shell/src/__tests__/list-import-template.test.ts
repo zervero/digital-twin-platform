@@ -58,9 +58,11 @@ describe('list-import-template', () => {
       blob: new Blob(['x'], { type: 'application/octet-stream' }),
       filename: 'from-port.xlsx',
     }));
-    const port = { downloadImportTemplate: download } as DocumentDataPort;
+    const port = {
+      downloadImportTemplate: download,
+    } as unknown as DocumentDataPort;
     const click = vi.fn();
-    const anchor = { click } as HTMLAnchorElement;
+    const anchor = { click } as unknown as HTMLAnchorElement;
     vi.spyOn(document, 'createElement').mockReturnValue(anchor);
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});

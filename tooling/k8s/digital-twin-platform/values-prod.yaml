@@ -21,6 +21,7 @@ bff:
   config:
     logLevel: info
     nodeEnv: production
+    deploymentEnvironment: production
     authProvider: oidc
 
 web:

@@ -102,6 +102,7 @@ function onDragOver(event: DragEvent, index: number) {
   if (from == null || from === index) return;
   const next = [...draft.value];
   const [moved] = next.splice(from, 1);
+  if (!moved) return;
   next.splice(index, 0, moved);
   draft.value = next;
   dragIndex.value = index;

@@ -27,6 +27,7 @@ tooling/k8s/digital-twin-platform/    umbrella chart (v0.1.0)
 │   ├── bff/                          API + WS + OIDC
 │   └── web/                          SPA + nginx + ingress
 ├── values-prod.yaml                  prod-sized overlay
+├── values-test.yaml                  test / QA overlay
 ├── values-staging.yaml               staging-sized overlay
 ├── values-certmanager-example.yaml   cert-manager + ingress overlay
 ├── values-oidc-example.yaml          OIDC env-var overlay

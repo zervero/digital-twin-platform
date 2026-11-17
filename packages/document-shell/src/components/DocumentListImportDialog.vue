@@ -38,10 +38,6 @@ watch(
   },
 );
 
-function close() {
-  emit('update:open', false);
-}
-
 function onPickClick() {
   fileInputRef.value?.click();
 }

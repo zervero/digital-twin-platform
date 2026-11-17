@@ -15,6 +15,16 @@ describe('readAppEnv production validation', () => {
     });
     expect(env.production).toBe(true);
     expect(env.authProvider).toBe('mock');
+    expect(env.deploymentEnvironment).toBe('production');
+  });
+
+  it('reads DEPLOYMENT_ENVIRONMENT independently of NODE_ENV', () => {
+    const env = readAppEnv({
+      NODE_ENV: 'production',
+      AUTH_PROVIDER: 'mock',
+      DEPLOYMENT_ENVIRONMENT: 'staging',
+    });
+    expect(env.deploymentEnvironment).toBe('staging');
   });
 
   it('passes in production with AUTH_PROVIDER=oidc when OIDC vars are complete', () => {

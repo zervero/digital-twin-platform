@@ -25,6 +25,9 @@
 FROM node:22-alpine AS builder
 WORKDIR /repo
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+# test | staging | production — must match apps/web/.env.<mode>
+ARG DT_DEPLOY_ENV=production
+ENV DT_DEPLOY_ENV=${DT_DEPLOY_ENV}
 COPY . .
 
 RUN corepack enable \

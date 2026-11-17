@@ -13,7 +13,8 @@ bff:
       memory: 512Mi
   config:
     logLevel: debug
-    nodeEnv: staging
+    nodeEnv: production
+    deploymentEnvironment: staging
     authProvider: mock   # skip OIDC in staging for fast iteration
 
 web:

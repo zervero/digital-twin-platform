@@ -27,6 +27,7 @@ Stop the stack with `docker compose down`.
 | Var | Required | Default | Notes |
 | --- | --- | --- | --- |
 | `NODE_ENV` | no | `development` | `production` enables env validation + structured JSON logs |
+| `DEPLOYMENT_ENVIRONMENT` | no | derived from `NODE_ENV` | `test` / `staging` / `production` / `development` for OTel and ops labels |
 | `PORT` | no | `3001` | HTTP listen port |
 | `LOG_LEVEL` | no | `info` | `debug` / `info` / `warn` / `error` |
 | `AUTH_PROVIDER` | **yes in production** | unset in dev | `mock` (V2.3) or `oidc` (V3.0) |
@@ -56,6 +57,20 @@ Missing or invalid `OIDC_ISSUER_URL` / `OIDC_AUDIENCE` in
 production throws `EnvValidationError` at boot. See
 [`docs/development/oidc.md`](./oidc.md) for the full env-var
 contract, the JWT claim shape, and the dev IdP setup.
+
+### Web image (build-time)
+
+| Var | Required | Default | Notes |
+| --- | --- | --- | --- |
+| `DT_DEPLOY_ENV` | no | `production` | Docker build-arg: `test` / `staging` / `production`. Selects `vite build --mode <env>` and `apps/web/.env.<mode>`. |
+
+Compose passes `DT_DEPLOY_ENV` via `.env`; rebuild the `web` service after changing it.
+
+| `VITE_*` (in `.env.<mode>`) | Notes |
+| --- | --- |
+| `VITE_DEPLOYMENT_ENVIRONMENT` | Logical target label in the SPA bundle |
+| `VITE_BFF_URL` | Empty = same-origin; dev uses `http://localhost:3001` |
+| `VITE_AUTH_MODE` | `mock` (test/staging) or `oidc` (production default) |
 
 ### Web (nginx template)
 

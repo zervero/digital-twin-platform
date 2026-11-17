@@ -70,6 +70,9 @@ export const importSowDeathListFromFile: MemoryImportListHandler = async (
     throw new Error('Workbook has no sheets');
   }
   const sheet = workbook.Sheets[sheetName];
+  if (!sheet) {
+    throw new Error(`Workbook sheet "${sheetName}" is missing`);
+  }
   const aoa = utils.sheet_to_json<unknown[]>(sheet, {
     header: 1,
     defval: '',

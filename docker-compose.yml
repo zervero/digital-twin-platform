@@ -23,6 +23,7 @@ services:
     image: digital-twin-platform/bff:dev
     environment:
       NODE_ENV: production
+      DEPLOYMENT_ENVIRONMENT: ${DEPLOYMENT_ENVIRONMENT:-production}
       PORT: 3001
       LOG_LEVEL: ${LOG_LEVEL:-info}
       AUTH_PROVIDER: ${AUTH_PROVIDER:-mock}
@@ -40,6 +41,9 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      args:
+        # Align web bundle with BFF deploy target (test | staging | production).
+        DT_DEPLOY_ENV: ${DT_DEPLOY_ENV:-production}
     image: digital-twin-platform/web:dev
     environment:
       BFF_UPSTREAM: http://bff:3001

@@ -9,6 +9,9 @@
   },
   "scripts": {
     "build": "turbo run build",
+    "build:web:test": "DT_DEPLOY_ENV=test turbo run build --filter=@dt/web...",
+    "build:web:staging": "DT_DEPLOY_ENV=staging turbo run build --filter=@dt/web...",
+    "build:web:production": "DT_DEPLOY_ENV=production turbo run build --filter=@dt/web...",
     "chart:dep": "helm dependency update tooling/k8s/digital-twin-platform",
     "chart:lint": "pnpm chart:dep && helm lint tooling/k8s/digital-twin-platform",
     "chart:lint:strict": "bash scripts/chart-lint-strict.sh",

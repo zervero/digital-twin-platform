@@ -88,9 +88,26 @@ pnpm --filter @dt/desktop dev
 
 ## Environment variables
 
+### Deploy targets (test / staging / production)
+
+| Layer | Mechanism |
+| --- | --- |
+| Web (build-time) | Vite `--mode` reads `apps/web/.env.<mode>`. Docker: `DT_DEPLOY_ENV` build-arg (same name). `VITE_DEPLOYMENT_ENVIRONMENT` is baked into the bundle. |
+| BFF (runtime) | `DEPLOYMENT_ENVIRONMENT=test\|staging\|production` (`readAppEnv`). `NODE_ENV` stays `development` / `production` / `test` for Node semantics. |
+| Compose | `.env`: `DEPLOYMENT_ENVIRONMENT` + `DT_DEPLOY_ENV` (rebuild web when changed). |
+| Kubernetes | `values-test.yaml`, `values-staging.yaml`, `values-prod.yaml` set `bff.config.deploymentEnvironment`; web image must be built with matching `DT_DEPLOY_ENV`. |
+
+Root shortcuts:
+
+```bash
+pnpm build:web:staging      # vite build --mode staging
+pnpm build:web:production   # default production bundle
+```
+
 Web app:
 
-- `VITE_BFF_URL` - defaults to `http://localhost:3001`.
+- `VITE_BFF_URL` — empty in staged/prod builds (same-origin `/api/` proxy); dev defaults to `http://localhost:3001` when unset.
+- `VITE_AUTH_MODE` — `mock` or `oidc` (see `apps/web/.env.<mode>`).
 
 BFF:
 

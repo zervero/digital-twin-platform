@@ -19,6 +19,7 @@ resources:
 config:
   logLevel: info
   nodeEnv: production
+  deploymentEnvironment: production
   authProvider: oidc
   oidcIssuerUrl: ""
   oidcAudience: ""

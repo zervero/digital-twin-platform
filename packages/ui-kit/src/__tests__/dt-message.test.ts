@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { elMessageFn, handler } = vi.hoisted(() => {
+const { elMessageFn } = vi.hoisted(() => {
   const close = vi.fn();
   const h = { close };
   const fn = vi.fn(() => h);
@@ -13,7 +13,7 @@ const { elMessageFn, handler } = vi.hoisted(() => {
     closeAll: vi.fn(),
     closeAllByPlacement: vi.fn(),
   });
-  return { elMessageFn: fn, handler: h };
+  return { elMessageFn: fn };
 });
 
 vi.mock('element-plus', () => ({

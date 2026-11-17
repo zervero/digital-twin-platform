@@ -84,6 +84,7 @@ bff:
   config:
     logLevel: info
     nodeEnv: production
+    deploymentEnvironment: production
     authProvider: oidc
     # BFF-side OIDC. These are the ISSUER + AUDIENCE used
     # to look up JWKS. CLIENT_ID is used for the auth code
