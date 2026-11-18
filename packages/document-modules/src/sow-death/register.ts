@@ -1,3 +1,4 @@
+import type { DocumentDataPort } from '@dt/document-shell/runtime';
 import {
   createMemoryDocumentPort,
   registerDocument,
@@ -7,12 +8,26 @@ import { sowDeathDefinition } from './definition.js';
 import { importSowDeathListFromFile } from './import-list.js';
 import { sowDeathSeed } from './seed.js';
 
-/** Registers the sow-death demo definition + memory port. */
-export function registerSowDeath(): void {
+export type SowDeathRegisterOptions = {
+  readonly port?: DocumentDataPort;
+};
+
+/** Registers sow-death with memory port by default (QLW via BFF port override). */
+export function registerSowDeath(options?: SowDeathRegisterOptions): void {
+  const memoryPort = createMemoryDocumentPort(sowDeathSeed, {
+    importListFromFile: importSowDeathListFromFile,
+  });
+  const port = options?.port ?? memoryPort;
+  const withImport: DocumentDataPort =
+    port === memoryPort
+      ? memoryPort
+      : {
+          ...port,
+          importListFromFile: memoryPort.importListFromFile?.bind(memoryPort),
+          downloadImportTemplate: memoryPort.downloadImportTemplate?.bind(memoryPort),
+        };
   registerDocument({
     definition: sowDeathDefinition,
-    port: createMemoryDocumentPort(sowDeathSeed, {
-      importListFromFile: importSowDeathListFromFile,
-    }),
+    port: withImport,
   });
 }

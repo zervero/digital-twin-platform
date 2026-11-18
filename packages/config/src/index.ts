@@ -22,6 +22,13 @@
 
 import type { DeploymentEnvironment } from './deployment-environment.js';
 import { DEPLOYMENT_ENVIRONMENTS } from './deployment-environment.js';
+import { readQlwBaseUrl } from './qlw.js';
+
+export {
+  normalizeApiBaseUrl,
+  QLW_BASE_URL_BY_DEPLOYMENT,
+  readQlwBaseUrl,
+} from './qlw.js';
 
 export function readString(value: string | undefined, fallback: string): string {
   if (value === undefined || value === '') return fallback;
@@ -127,6 +134,10 @@ export interface AppEnv {
    * the config yet.
    */
   oidc?: OidcConfig;
+  /**
+   * From `QLW_BASE_URL` (host only). Required when BFF proxies 企联网 APIs.
+   */
+  qlwBaseUrl?: string;
 }
 
 function defaultDeploymentEnvironment(
@@ -208,6 +219,8 @@ export function readAppEnv(env: NodeJS.ProcessEnv = process.env): AppEnv {
     }
   }
 
+  const qlwBaseUrl = readQlwBaseUrl(env);
+
   return {
     nodeEnv,
     production,
@@ -216,5 +229,6 @@ export function readAppEnv(env: NodeJS.ProcessEnv = process.env): AppEnv {
     port: readInt(env['PORT'], 3001),
     authProvider,
     ...(oidc ? { oidc } : {}),
+    ...(qlwBaseUrl ? { qlwBaseUrl } : {}),
   };
 }

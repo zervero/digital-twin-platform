@@ -28,6 +28,8 @@ config:
   otelServiceName: digital-twin-platform-bff
   otelMetricExportInterval: "30000"
   otelSdkDisabled: "false"
+  # 企联网 API host only; set per env overlay (test / staging / prod differ).
+  qlwBaseUrl: ""
 oidc:
   secretName: bff-oidc-secret
   create: false

@@ -18,6 +18,42 @@ describe('readAppEnv production validation', () => {
     expect(env.deploymentEnvironment).toBe('production');
   });
 
+  it('reads QLW_BASE_URL without trailing slash', () => {
+    const env = readAppEnv({
+      NODE_ENV: 'development',
+      QLW_BASE_URL: 'https://apiqlw.t.nxin.com/',
+    });
+    expect(env.qlwBaseUrl).toBe('https://apiqlw.t.nxin.com');
+  });
+
+  it('defaults QLW host from DEPLOYMENT_ENVIRONMENT when QLW_BASE_URL unset', () => {
+    expect(
+      readAppEnv({ NODE_ENV: 'production', AUTH_PROVIDER: 'mock', DEPLOYMENT_ENVIRONMENT: 'test' })
+        .qlwBaseUrl,
+    ).toBe('https://apiqlw.t.nxin.com');
+    expect(
+      readAppEnv({
+        NODE_ENV: 'production',
+        AUTH_PROVIDER: 'mock',
+        DEPLOYMENT_ENVIRONMENT: 'staging',
+      }).qlwBaseUrl,
+    ).toBe('https://apiqlw.p.nxin.com');
+    expect(
+      readAppEnv({ NODE_ENV: 'production', AUTH_PROVIDER: 'mock', DEPLOYMENT_ENVIRONMENT: 'production' })
+        .qlwBaseUrl,
+    ).toBe('https://apiqlw.nxin.com');
+  });
+
+  it('QLW_BASE_URL overrides DEPLOYMENT_ENVIRONMENT default', () => {
+    const env = readAppEnv({
+      NODE_ENV: 'production',
+      AUTH_PROVIDER: 'mock',
+      DEPLOYMENT_ENVIRONMENT: 'production',
+      QLW_BASE_URL: 'https://apiqlw.custom.example',
+    });
+    expect(env.qlwBaseUrl).toBe('https://apiqlw.custom.example');
+  });
+
   it('reads DEPLOYMENT_ENVIRONMENT independently of NODE_ENV', () => {
     const env = readAppEnv({
       NODE_ENV: 'production',

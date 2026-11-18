@@ -23,6 +23,7 @@ bff:
     nodeEnv: production
     deploymentEnvironment: production
     authProvider: oidc
+    qlwBaseUrl: "https://apiqlw.nxin.com"
 
 web:
   replicaCount: 2

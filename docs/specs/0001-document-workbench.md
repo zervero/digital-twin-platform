@@ -115,7 +115,9 @@ See [ADR 0024](../adr/0024-document-framework-vxe-table.md).
 - ADR: [0024-document-framework-vxe-table](../adr/0024-document-framework-vxe-table.md)
 - ADR: [0023-lightweight-sdd](../adr/0023-lightweight-sdd.md)
 - Reference UX (external): 企联网 `sow-death` list + `/sow-death/detail`
-  (`$open=0` edit, `$open=1` create)
+  (`$open=0` edit, `$open=1` create). List data source:
+  `production-read/oq/MsSowDeathExpand` (+ `/$count`); BFF adapter at
+  `/api/documents/sow-death/list` (SPEC 0001 delivery slice).
 
 ## Notes
 

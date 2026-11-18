@@ -44,6 +44,7 @@ import { healthRoute } from './routes/health.js';
 import { marketplaceRoutes } from './routes/marketplace.js';
 import { oidcRoute } from './routes/oidc.js';
 import { sceneRoute } from './routes/scene.js';
+import { documentsSowDeathRoutes } from './routes/documents-sow-death.js';
 import { RealtimeBroadcaster } from './realtime/broadcaster.js';
 import type { AuthStore } from './auth/store.js';
 import { createAuthStore } from './auth/index.js';
@@ -230,6 +231,7 @@ export function buildApp(opts: CreateServerOptions): BuildAppResult {
       origin: corsOrigins,
       credentials: true,
       allowMethods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE', 'PATCH', 'OPTIONS'],
+      allowHeaders: ['Content-Type', 'Authorization', 'X-Qlw-Authorization'],
     }),
   );
 
@@ -266,6 +268,10 @@ export function buildApp(opts: CreateServerOptions): BuildAppResult {
   // at the gate (401 AUTH_NO_TENANT) instead of leaking
   // global data. /api/auth/* stays on its existing surface
   // because those routes run before any tenant is known.
+  app.route(
+    '/api',
+    documentsSowDeathRoutes({ authStore, env, fetchImpl: globalThis.fetch }),
+  );
   app.route('/api', devicesRoute(authStore));
   app.route('/api', sceneRoute(authStore));
   app.route('/api', commandsRoute(authStore));

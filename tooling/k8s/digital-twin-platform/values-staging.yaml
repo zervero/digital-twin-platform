@@ -16,6 +16,7 @@ bff:
     nodeEnv: production
     deploymentEnvironment: staging
     authProvider: mock   # skip OIDC in staging for fast iteration
+    qlwBaseUrl: "https://apiqlw.p.nxin.com"
 
 web:
   replicaCount: 1

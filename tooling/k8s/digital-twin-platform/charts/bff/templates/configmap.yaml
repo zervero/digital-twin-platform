@@ -21,3 +21,6 @@ data:
   OTEL_SERVICE_NAME: {{ .Values.config.otelServiceName | quote }}
   OTEL_METRIC_EXPORT_INTERVAL: {{ .Values.config.otelMetricExportInterval | quote }}
   OTEL_SDK_DISABLED: {{ .Values.config.otelSdkDisabled | quote }}
+  {{- with .Values.config.qlwBaseUrl }}
+  QLW_BASE_URL: {{ . | quote }}
+  {{- end }}

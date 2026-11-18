@@ -1,4 +1,7 @@
-export { registerAllDocumentModules } from './catalog.js';
+export {
+  registerAllDocumentModules,
+  type DocumentModulesRegisterOptions,
+} from './catalog.js';
 export {
   registerSowDeath,
   sowDeathDefinition,

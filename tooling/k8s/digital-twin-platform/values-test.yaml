@@ -12,6 +12,8 @@ bff:
     nodeEnv: production
     deploymentEnvironment: test
     authProvider: mock
+    # 企联网测试 host（业务 path 在 BFF 拼接）
+    qlwBaseUrl: "https://apiqlw.t.nxin.com"
 
 web:
   replicaCount: 1

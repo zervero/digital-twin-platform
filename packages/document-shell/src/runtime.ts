@@ -14,6 +14,10 @@ export {
   type MemoryImportListHandler,
 } from './memory-port.js';
 export {
+  createBffDocumentPort,
+  type BffDocumentPortOptions,
+} from './bff-document-port.js';
+export {
   getRegisteredDocument,
   listRegisteredDocuments,
   registerDocument,

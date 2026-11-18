@@ -225,6 +225,42 @@ Full operator handoff, including macOS / Windows code-signing secrets
 and rotation procedure, lives in
 [desktop-signing.md](./desktop-signing.md).
 
+## 企联网母猪死亡列表（QLW / MsSowDeathExpand）
+
+The sow-death workbench can load the same OData list the reference product
+uses at query time:
+
+| Layer | URL / entity |
+| --- | --- |
+| Browser (reference) | `GET https://apiqlw.t.nxin.com/z/dbn/production-read/oq/MsSowDeathExpand` + `/$count` |
+| This repo (integrated) | Web `DocumentDataPort` → BFF `GET /api/documents/sow-death/list` → same OData upstream |
+
+Headers on the upstream call: `Authorization: bearer <jwt>`, `EnterDate: yyyy-MM`,
+`Accept-Language: zh` (matching the reference app).
+
+**企联网 hosts (BFF `QLW_BASE_URL` or `DEPLOYMENT_ENVIRONMENT`)**
+
+| `DEPLOYMENT_ENVIRONMENT` | Host |
+| --- | --- |
+| `test` | `https://apiqlw.t.nxin.com` |
+| `staging` | `https://apiqlw.p.nxin.com` |
+| `production` | `https://apiqlw.nxin.com` |
+
+Helm overlays (`values-test` / `values-staging` / `values-prod`) set `bff.config.qlwBaseUrl`
+to the same hosts. BFF appends `/z/dbn/production-read` for sow-death OData.
+
+**Local wiring**
+
+1. BFF: set **`DEPLOYMENT_ENVIRONMENT=test`** (or `staging` / `production`) **or** explicit
+   **`QLW_BASE_URL`** to the host above. `development` has no default — pick a target host.
+2. Copy a fresh **企联网** JWT from DevTools (do **not** commit it).
+3. BFF: `QLW_BEARER_TOKEN=bearer <jwt>` (or pass `X-Qlw-Authorization` from the web client).
+4. Web: in `apps/web/.env.development` set `VITE_DOCUMENT_DATA_SOURCE=qlw` and
+   `VITE_QLW_BEARER_TOKEN=bearer <jwt>` (forwarded as `X-Qlw-Authorization`).
+5. `pnpm dev` — log in with mock auth, open **母猪死亡** list; **查询** hits the BFF proxy.
+
+Mutations (save/delete/audit) are still memory/demo unless extended to QLW write APIs.
+
 ## Troubleshooting
 
 - **Browser shows "No 'Access-Control-Allow-Origin' header"** - the web app at

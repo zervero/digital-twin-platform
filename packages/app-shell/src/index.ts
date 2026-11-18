@@ -14,6 +14,7 @@ import AppShell from './AppShell.vue';
 import { provideApiClient } from './stores/api-store.js';
 
 import type { ApiClient } from '@dt/api-client';
+import type { DocumentModulesRegisterOptions } from '@dt/document-modules';
 import type { RealtimeStream } from '@dt/realtime';
 import type { PluginRegistration } from '@dt/plugin-runtime';
 
@@ -76,16 +77,24 @@ export { usePluginMenu } from './composables/usePluginMenu.js';
 export { default as LoginButton } from './components/LoginButton.vue';
 export { createAppRouter, adminNavigationGuard, routes } from './router/index.js';
 
+export {
+  createBffDocumentPort,
+  type BffDocumentPortOptions,
+} from '@dt/document-shell/runtime';
+
 /**
  * Install vxe document workbench + register document modules
  * (SPEC 0001). Call once before `createAppRouter` / mount — required
  * for both `bootstrapAppShell` and the web entry's manual boot path.
  */
-export async function setupDocumentWorkbench(app: App): Promise<void> {
+export async function setupDocumentWorkbench(
+  app: App,
+  opts?: DocumentModulesRegisterOptions,
+): Promise<void> {
   const { installDocumentShell } = await import('@dt/document-shell');
   const { registerAllDocumentModules } = await import('@dt/document-modules');
   installDocumentShell(app);
-  registerAllDocumentModules();
+  registerAllDocumentModules(opts);
 }
 
 /**

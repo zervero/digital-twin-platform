@@ -29,6 +29,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import {
   AppShell,
   createAppRouter,
+  createBffDocumentPort,
   EngineOptionsKey,
   provideApiClient,
   setupDocumentWorkbench,
@@ -44,7 +45,7 @@ import {
 } from './viewport-catalog.js';
 
 async function main(): Promise<void> {
-  const { bffUrl, authMode } = readEnv();
+  const { bffUrl, authMode, documentDataSource, qlwBearerToken } = readEnv();
   const apiClient = createApiClient({ baseUrl: bffUrl });
 
   const app = createApp(AppShell);
@@ -52,7 +53,26 @@ async function main(): Promise<void> {
   app.use(pinia);
   // SPEC 0001: vxe workbench + sow-death demo registry (web does not
   // use bootstrapAppShell, so this must be explicit).
-  await setupDocumentWorkbench(app);
+  if (documentDataSource === 'qlw') {
+    const qlwHeaders: Record<string, string> = {};
+    if (qlwBearerToken) {
+      const token = qlwBearerToken.toLowerCase().startsWith('bearer ')
+        ? qlwBearerToken
+        : `bearer ${qlwBearerToken}`;
+      qlwHeaders['X-Qlw-Authorization'] = token;
+    }
+    await setupDocumentWorkbench(app, {
+      ports: {
+        'sow-death': createBffDocumentPort({
+          bffBaseUrl: bffUrl,
+          definitionId: 'sow-death',
+          headers: qlwHeaders,
+        }),
+      },
+    });
+  } else {
+    await setupDocumentWorkbench(app);
+  }
   app.use(createAppRouter());
   provideApiClient(app, apiClient);
 
