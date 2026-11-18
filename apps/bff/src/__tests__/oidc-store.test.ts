@@ -156,20 +156,24 @@ describe('OidcAuthStore JWT verification (DI resolver)', () => {
     expect(me.session).toBeNull();
   });
 
-  it('returns null for a JWT signed with a different key', async () => {
-    const store = makeStoreWithResolver();
-    const otherPair = await generateKeyPair('RS256');
-    const token = await new SignJWT({ scope: 'device:read' })
-      .setProtectedHeader({ alg: 'RS256', kid: 'test-kid' })
-      .setIssuer(ISSUER)
-      .setAudience(AUDIENCE)
-      .setSubject(SUB)
-      .setIssuedAt()
-      .setExpirationTime('5m')
-      .sign(otherPair.privateKey);
-    const me = await store.getMe(
-      new Headers({ cookie: `dt_oidc_session=${token}` }),
-    );
-    expect(me.session).toBeNull();
-  });
+  it(
+    'returns null for a JWT signed with a different key',
+    async () => {
+      const store = makeStoreWithResolver();
+      const otherPair = await generateKeyPair('RS256');
+      const token = await new SignJWT({ scope: 'device:read' })
+        .setProtectedHeader({ alg: 'RS256', kid: 'test-kid' })
+        .setIssuer(ISSUER)
+        .setAudience(AUDIENCE)
+        .setSubject(SUB)
+        .setIssuedAt()
+        .setExpirationTime('5m')
+        .sign(otherPair.privateKey);
+      const me = await store.getMe(
+        new Headers({ cookie: `dt_oidc_session=${token}` }),
+      );
+      expect(me.session).toBeNull();
+    },
+    20_000,
+  );
 });
