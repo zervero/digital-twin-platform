@@ -86,7 +86,7 @@ export function documentsSowDeathRoutes(opts: DocumentsSowDeathRouteOptions): Ho
         filters,
       });
 
-      const commonHeaders: HeadersInit = {
+      const commonHeaders: Record<string, string> = {
         Accept: 'application/json',
         'Accept-Language': 'zh',
         Authorization: authorization,

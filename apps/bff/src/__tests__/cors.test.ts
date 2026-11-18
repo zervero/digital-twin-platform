@@ -38,6 +38,7 @@ function baseEnv(overrides: Partial<AppEnv> = {}): AppEnv {
   return {
     nodeEnv: 'development',
     production: false,
+    deploymentEnvironment: 'development',
     logLevel: 'error',
     port: 0,
     authProvider: 'mock',

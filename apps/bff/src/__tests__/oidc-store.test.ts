@@ -92,15 +92,18 @@ describe('OidcAuthStore JWT verification (DI resolver)', () => {
   let publicJwk: JWK;
   let privateKey: Awaited<ReturnType<typeof generateKeyPair>>['privateKey'];
 
-  beforeAll(async () => {
-    const pair = await generateKeyPair('RS256');
-    publicJwk = {
-      ...(await exportJWK(pair.publicKey)),
-      kid: 'test-kid',
-      alg: 'RS256',
-    };
-    privateKey = pair.privateKey;
-  });
+  beforeAll(
+    async () => {
+      const pair = await generateKeyPair('RS256');
+      publicJwk = {
+        ...(await exportJWK(pair.publicKey)),
+        kid: 'test-kid',
+        alg: 'RS256',
+      };
+      privateKey = pair.privateKey;
+    },
+    30_000,
+  );
 
   async function sign(claims: Record<string, unknown>): Promise<string> {
     // If the caller passes an `exp` claim, honor it exactly so
