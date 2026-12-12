@@ -63,7 +63,7 @@ contract, the JWT claim shape, and the dev IdP setup.
 | Var | Required | Default | Notes |
 | --- | --- | --- | --- |
 | `QLW_BASE_URL` | when using `/api/documents/sow-death/*` | by `DEPLOYMENT_ENVIRONMENT` | 企联网 API **host only**. Override per cluster; if unset, defaults: **test** `https://apiqlw.t.nxin.com`, **staging** `https://apiqlw.p.nxin.com`, **production** `https://apiqlw.nxin.com`. Paths (e.g. `/z/dbn/production-read`) are appended in the BFF. |
-| `QLW_BEARER_TOKEN` | when not forwarding `X-Qlw-Authorization` | none | Server-side JWT for upstream QLW calls (secret). |
+| `QLW_BEARER_TOKEN` | when using sow-death QLW proxy | none | Server-side JWT for upstream QLW calls (secret). |
 
 ### Web image (build-time)
 

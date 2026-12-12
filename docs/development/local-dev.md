@@ -251,13 +251,22 @@ to the same hosts. BFF appends `/z/dbn/production-read` for sow-death OData.
 
 **Local wiring**
 
-1. BFF: set **`DEPLOYMENT_ENVIRONMENT=test`** (or `staging` / `production`) **or** explicit
-   **`QLW_BASE_URL`** to the host above. `development` has no default — pick a target host.
-2. Copy a fresh **企联网** JWT from DevTools (do **not** commit it).
-3. BFF: `QLW_BEARER_TOKEN=bearer <jwt>` (or pass `X-Qlw-Authorization` from the web client).
-4. Web: in `apps/web/.env.development` set `VITE_DOCUMENT_DATA_SOURCE=qlw` and
-   `VITE_QLW_BEARER_TOKEN=bearer <jwt>` (forwarded as `X-Qlw-Authorization`).
-5. `pnpm dev` — log in with mock auth, open **母猪死亡** list; **查询** hits the BFF proxy.
+1. **BFF** — copy and edit `QLW_BEARER_TOKEN` (gitignored):
+
+   ```bash
+   cp apps/bff/.env.local.example apps/bff/.env.local
+   ```
+
+   `pnpm --filter @dt/bff dev` loads `.env.local` via `tsx --env-file-if-exists`.
+   Set `DEPLOYMENT_ENVIRONMENT=test` and/or `QLW_BASE_URL` as needed.
+
+2. JWT: **zdbnqlw.t.nxin.com** → 母猪死亡 → **查询** → DevTools → `MsSowDeathExpand`
+   → copy `Authorization` into **`apps/bff/.env.local`** → `QLW_BEARER_TOKEN`.
+
+3. `pnpm dev` — mock login → **母猪死亡** → **查询**. The web app always routes
+   sow-death **list** through the BFF (`createBffDocumentPort`); no web env switch.
+
+企联网 JWT 仅由 BFF `QLW_BEARER_TOKEN` 持有，浏览器不转发。
 
 Mutations (save/delete/audit) are still memory/demo unless extended to QLW write APIs.
 

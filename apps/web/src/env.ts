@@ -18,15 +18,10 @@ export const WEB_DEPLOYMENT_ENVIRONMENTS = [
 
 export type DeploymentEnvironment = (typeof WEB_DEPLOYMENT_ENVIRONMENTS)[number];
 
-export type DocumentDataSource = 'memory' | 'qlw';
-
 export interface WebEnv {
   bffUrl: string;
   authMode: AuthMode;
   deploymentEnvironment: DeploymentEnvironment;
-  documentDataSource: DocumentDataSource;
-  /** When set, forwarded as `X-Qlw-Authorization` for BFF → 企联网 API calls. */
-  qlwBearerToken: string;
 }
 
 function readEnum<T extends string>(
@@ -73,21 +68,9 @@ export function readEnv(): WebEnv {
         ? 'http://localhost:3001'
         : '';
 
-  const documentDataSource = readEnum(
-    env.VITE_DOCUMENT_DATA_SOURCE,
-    ['memory', 'qlw'] as const,
-    'memory',
-  );
-  const qlwBearerToken =
-    typeof env.VITE_QLW_BEARER_TOKEN === 'string'
-      ? env.VITE_QLW_BEARER_TOKEN.trim()
-      : '';
-
   return {
     bffUrl,
     authMode: readAuthMode(),
     deploymentEnvironment,
-    documentDataSource,
-    qlwBearerToken,
   };
 }

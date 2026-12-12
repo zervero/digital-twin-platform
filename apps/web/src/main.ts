@@ -45,36 +45,24 @@ import {
 } from './viewport-catalog.js';
 
 async function main(): Promise<void> {
-  const { bffUrl, authMode, documentDataSource, qlwBearerToken } = readEnv();
+  const { bffUrl, authMode } = readEnv();
   const apiClient = createApiClient({ baseUrl: bffUrl });
 
   const app = createApp(AppShell);
   const pinia = createPinia();
   app.use(pinia);
-  // SPEC 0001: vxe workbench + sow-death demo registry (web does not
-  // use bootstrapAppShell, so this must be explicit).
-  if (documentDataSource === 'qlw') {
-    const qlwHeaders: Record<string, string> = {};
-    if (qlwBearerToken) {
-      const token = qlwBearerToken.toLowerCase().startsWith('bearer ')
-        ? qlwBearerToken
-        : `bearer ${qlwBearerToken}`;
-      qlwHeaders['X-Qlw-Authorization'] = token;
-    }
-    await setupDocumentWorkbench(app, {
-      ports: {
-        'sow-death': createBffDocumentPort({
-          bffBaseUrl: bffUrl,
-          definitionId: 'sow-death',
-          headers: qlwHeaders,
-        }),
-      },
-    });
-  } else {
-    await setupDocumentWorkbench(app);
-  }
-  app.use(createAppRouter());
   provideApiClient(app, apiClient);
+  // SPEC 0001: vxe workbench + sow-death list via BFF (web does not use bootstrapAppShell).
+  await setupDocumentWorkbench(app, {
+    ports: {
+      'sow-death': createBffDocumentPort({
+        bffBaseUrl: bffUrl,
+        definitionId: 'sow-death',
+        getAuthToken: () => apiClient.getAuthToken(),
+      }),
+    },
+  });
+  app.use(createAppRouter());
 
   // Scheme C + ADR 0022: catalog → ensure/cache → engine resolveUrl/ensureLocalUrl.
   try {

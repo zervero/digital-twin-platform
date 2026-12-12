@@ -231,7 +231,7 @@ export function buildApp(opts: CreateServerOptions): BuildAppResult {
       origin: corsOrigins,
       credentials: true,
       allowMethods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE', 'PATCH', 'OPTIONS'],
-      allowHeaders: ['Content-Type', 'Authorization', 'X-Qlw-Authorization'],
+      allowHeaders: ['Content-Type', 'Authorization'],
     }),
   );
 

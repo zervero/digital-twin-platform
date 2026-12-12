@@ -26,14 +26,10 @@ export interface DocumentsSowDeathRouteOptions {
 const QLW_CONFIG_MISSING_MESSAGE =
   'Set QLW_BASE_URL on the BFF (企联网 host only, e.g. https://apiqlw.t.nxin.com) per deployment environment.';
 
-function resolveQlwAuthorization(headers: Headers): string | undefined {
-  const fromClient = headers.get('x-qlw-authorization')?.trim();
-  if (fromClient) return fromClient;
+function resolveQlwAuthorizationFromEnv(): string | undefined {
   const token = process.env['QLW_BEARER_TOKEN']?.trim();
-  if (token) {
-    return token.toLowerCase().startsWith('bearer ') ? token : `bearer ${token}`;
-  }
-  return undefined;
+  if (!token) return undefined;
+  return token.toLowerCase().startsWith('bearer ') ? token : `bearer ${token}`;
 }
 
 export function documentsSowDeathRoutes(opts: DocumentsSowDeathRouteOptions): Hono {
@@ -50,13 +46,12 @@ export function documentsSowDeathRoutes(opts: DocumentsSowDeathRouteOptions): Ho
       if (!productionReadBase) {
         return c.json({ code: 'QLW_CONFIG_MISSING', message: QLW_CONFIG_MISSING_MESSAGE }, 503);
       }
-      const authorization = resolveQlwAuthorization(c.req.raw.headers);
+      const authorization = resolveQlwAuthorizationFromEnv();
       if (!authorization) {
         return c.json(
           {
             code: 'QLW_AUTH_MISSING',
-            message:
-              'Missing QLW credentials. Set QLW_BEARER_TOKEN on the BFF or send X-Qlw-Authorization from the client.',
+            message: 'Missing QLW credentials. Set QLW_BEARER_TOKEN on the BFF.',
           },
           503,
         );
@@ -141,9 +136,12 @@ export function documentsSowDeathRoutes(opts: DocumentsSowDeathRouteOptions): Ho
       if (!productionReadBase) {
         return c.json({ code: 'QLW_CONFIG_MISSING', message: QLW_CONFIG_MISSING_MESSAGE }, 503);
       }
-      const authorization = resolveQlwAuthorization(c.req.raw.headers);
+      const authorization = resolveQlwAuthorizationFromEnv();
       if (!authorization) {
-        return c.json({ code: 'QLW_AUTH_MISSING', message: 'Missing QLW credentials' }, 503);
+        return c.json(
+          { code: 'QLW_AUTH_MISSING', message: 'Missing QLW credentials. Set QLW_BEARER_TOKEN on the BFF.' },
+          503,
+        );
       }
 
       const id = c.req.param('id');

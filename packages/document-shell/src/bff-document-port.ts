@@ -7,13 +7,29 @@ export type BffDocumentPortOptions = {
   readonly bffBaseUrl: string;
   /** Document definition id registered with BFF (`sow-death`, …). */
   readonly definitionId: string;
-  /**
-   * Optional extra headers on every request (e.g. `X-Qlw-Authorization`
-   * when bridging 企联网 JWT from the host).
-   */
+  /** Optional extra headers on every BFF document request. */
   readonly headers?: Readonly<Record<string, string>>;
+  /**
+   * Platform BFF session for `requiresTenantScope`. Mock auth uses a bearer
+   * token; OIDC may rely on cookies (`credentials: 'include'`) when null.
+   */
+  readonly getAuthToken?: () => string | null;
   readonly fetchImpl?: typeof fetch;
 };
+
+function resolveRequestHeaders(
+  options: BffDocumentPortOptions,
+): Record<string, string> {
+  const headers: Record<string, string> = { ...options.headers };
+  const token = options.getAuthToken?.() ?? null;
+  if (token) {
+    const trimmed = token.trim();
+    headers.Authorization = trimmed.toLowerCase().startsWith('bearer ')
+      ? trimmed
+      : `Bearer ${trimmed}`;
+  }
+  return headers;
+}
 
 function joinUrl(base: string, path: string): string {
   const trimmed = base.replace(/\/$/, '');
@@ -34,7 +50,7 @@ export function createBffDocumentPort(options: BffDocumentPortOptions): Document
       const url = `${joinUrl(options.bffBaseUrl, listPath)}?${params.toString()}`;
       const res = await fetchImpl(url, {
         credentials: 'include',
-        headers: { ...options.headers },
+        headers: resolveRequestHeaders(options),
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { message?: string } | null;
@@ -54,7 +70,7 @@ export function createBffDocumentPort(options: BffDocumentPortOptions): Document
       const path = `/api/documents/${encodeURIComponent(options.definitionId)}/${encodeURIComponent(id)}`;
       const res = await fetchImpl(joinUrl(options.bffBaseUrl, path), {
         credentials: 'include',
-        headers: { ...options.headers },
+        headers: resolveRequestHeaders(options),
       });
       if (res.status === 404) return null;
       if (!res.ok) {

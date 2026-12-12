@@ -12,7 +12,7 @@ describe('createBffDocumentPort', () => {
     const port = createBffDocumentPort({
       bffBaseUrl: 'http://localhost:3001',
       definitionId: 'sow-death',
-      headers: { 'X-Qlw-Authorization': 'bearer test' },
+      headers: { 'X-Custom-Header': 'test' },
       fetchImpl,
     });
 
@@ -32,6 +32,28 @@ describe('createBffDocumentPort', () => {
     expect(url).toContain('page=2');
     expect(url).toContain('pageSize=15');
     expect(url).toContain('filters=');
-    expect(init.headers).toMatchObject({ 'X-Qlw-Authorization': 'bearer test' });
+    expect(init.headers).toMatchObject({ 'X-Custom-Header': 'test' });
+  });
+
+  it('loadList sends platform Authorization when getAuthToken is set', async () => {
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ items: [], total: 0 }),
+    })) as unknown as typeof fetch;
+
+    const port = createBffDocumentPort({
+      bffBaseUrl: 'http://localhost:3001',
+      definitionId: 'sow-death',
+      getAuthToken: () => 'mock-abc',
+      fetchImpl,
+    });
+
+    await port.loadList({ page: 1, pageSize: 20, filters: {} });
+
+    const [, init] = (fetchImpl as ReturnType<typeof vi.fn>).mock.calls[0] as [
+      string,
+      RequestInit,
+    ];
+    expect(init.headers).toMatchObject({ Authorization: 'Bearer mock-abc' });
   });
 });
